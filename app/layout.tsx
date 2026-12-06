@@ -4,8 +4,10 @@ import Footer from "@/shared/Footer";
 import { AuthProvider } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 
+import { BASE_URL } from "@/utils/seoHelpers";
+
 export const metadata = {
-  metadataBase: new URL("https://gyanvora.vercel.app"),
+  metadataBase: new URL(BASE_URL),
   verification: {
     google: "VnRNtNm9KtmI3Xzr9EstRBn86A4w1PFzkgJ1mA7TdhY",
   },
@@ -41,15 +43,14 @@ export const metadata = {
     telephone: false,
   },
   alternates: {
-    canonical: "https://gyanvora.vercel.app",
     types: {
-      "application/rss+xml": "https://gyanvora.vercel.app/rss.xml",
+      "application/rss+xml": `${BASE_URL}/rss.xml`,
     },
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://gyanvora.vercel.app",
+    url: BASE_URL,
     siteName: "Gyanvora",
     title: "Gyanvora - AI for Developers",
     description:

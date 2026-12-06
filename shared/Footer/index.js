@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { FiGithub, FiTwitter, FiLinkedin, FiMail } from "react-icons/fi";
+import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 
 const footerNav = [
   { name: 'Home', href: '/' },
@@ -14,7 +14,6 @@ const footerNav = [
 
 const socialLinks = [
   { name: 'GitHub', href: 'https://github.com/SachinSawariya', icon: FiGithub },
-  { name: 'Twitter', href: 'https://twitter.com', icon: FiTwitter },
   { name: 'LinkedIn', href: 'https://www.linkedin.com/in/sachin-kumar-a91a62223/', icon: FiLinkedin },
   { name: 'Email', href: 'mailto:sachin.developer32@gmail.com', icon: FiMail },
 ];

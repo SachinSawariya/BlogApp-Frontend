@@ -2,6 +2,7 @@ import CategoriesPageComponents from "@/components/Categories/category-page";
 import { Metadata } from "next";
 import commonApi from "@/api";
 import { Category } from "@/components/Categories/hooks/useCategory";
+import { BASE_URL } from "@/utils/seoHelpers";
 
 export const revalidate = 60;
 
@@ -10,12 +11,12 @@ export const metadata: Metadata = {
   description:
     "Explore articles by topic. From AI and ML to Web Development and Programming Languages, find exactly what you need.",
   alternates: {
-    canonical: "https://gyanvora.vercel.app/categories",
+    canonical: `${BASE_URL}/categories`,
   },
   openGraph: {
     title: "Explore Categories | Gyanvora",
     description: "Find articles organized by topic on Gyanvora.",
-    url: "https://gyanvora.vercel.app/categories",
+    url: `${BASE_URL}/categories`,
   },
 };
 
@@ -54,7 +55,7 @@ export default async function CategoriesPage() {
       "@type": "CollectionPage",
       name: "Categories",
       description: "Explore articles by topic. From AI and ML to Web Development and Programming Languages, find exactly what you need.",
-      url: "https://gyanvora.vercel.app/categories",
+      url: `${BASE_URL}/categories`,
     },
     {
       "@context": "https://schema.org",
@@ -64,13 +65,13 @@ export default async function CategoriesPage() {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://gyanvora.vercel.app",
+          item: BASE_URL,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Categories",
-          item: "https://gyanvora.vercel.app/categories",
+          item: `${BASE_URL}/categories`,
         },
       ],
     },

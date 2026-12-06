@@ -1,18 +1,19 @@
 import AboutUs from "@/components/Abouts/about-us";
 import type { Metadata } from "next";
+import { BASE_URL } from "@/utils/seoHelpers";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
     "Learn more about the Gyanvora team, our mission to empower developers with AI, and our core values.",
   alternates: {
-    canonical: "https://gyanvora.vercel.app/about-us",
+    canonical: `${BASE_URL}/about-us`,
   },
   openGraph: {
     title: "About Us | Gyanvora",
     description:
       "Discover the people and mission behind Gyanvora - AI for Developers.",
-    url: "https://gyanvora.vercel.app/about-us",
+    url: `${BASE_URL}/about-us`,
     siteName: "Gyanvora",
     locale: "en_US",
     type: "website",
@@ -31,12 +32,12 @@ export default function AboutPage() {
     "@type": "AboutPage",
     name: "About Us",
     description: "Learn more about the Gyanvora team, our mission to empower developers with AI, and our core values.",
-    url: "https://gyanvora.vercel.app/about-us",
+    url: `${BASE_URL}/about-us`,
     mainEntity: {
       "@type": "Organization",
       name: "Gyanvora",
-      url: "https://gyanvora.vercel.app",
-      logo: "https://gyanvora.vercel.app/logo.svg",
+      url: BASE_URL,
+      logo: `${BASE_URL}/logo.svg`,
     },
   };
 

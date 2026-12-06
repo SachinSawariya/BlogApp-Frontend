@@ -1,8 +1,41 @@
-"use client";
 import { FiMap, FiHome, FiBookOpen, FiFolder, FiUser, FiFileText, FiShield, FiArrowLeft } from "react-icons/fi";
 import Link from "next/link";
+import commonApi from "@/api";
 
-export default function Sitemap() {
+export const revalidate = 300;
+
+interface SitemapCategoryItem {
+  name: string;
+  slug?: string;
+  description?: string;
+}
+
+export default async function Sitemap() {
+  let categoryItems: { name: string; href: string; description: string }[] = [];
+  try {
+    const response = await commonApi({
+      action: "getCategoriesList",
+      config: { next: { revalidate: 300 } },
+    });
+    const rawCategories = (response?.data || []) as SitemapCategoryItem[];
+    categoryItems = rawCategories.map((cat) => {
+      const slug = cat.slug || cat.name.toLowerCase().replace(/\s+/g, "-");
+      return {
+        name: cat.name,
+        href: `/categories/${slug}`,
+        description: cat.description || `Articles about ${cat.name}`,
+      };
+    });
+  } catch (error) {
+    console.error("Error fetching categories for site-map:", error);
+  }
+
+  if (categoryItems.length === 0) {
+    categoryItems = [
+      { name: "All Categories", href: "/categories", description: "Browse all article categories" },
+    ];
+  }
+
   const siteSections = [
     {
       title: "Main Pages",
@@ -26,13 +59,7 @@ export default function Sitemap() {
     {
       title: "Categories",
       icon: FiFolder,
-      items: [
-        { name: "AI & Machine Learning", href: "/categories/ai-machine-learning", description: "Articles about AI and ML" },
-        { name: "Web Development", href: "/categories/web-development", description: "Web development tutorials" },
-        { name: "Mobile Development", href: "/categories/mobile-development", description: "Mobile app development" },
-        { name: "DevOps & Cloud", href: "/categories/devops-cloud", description: "DevOps and cloud computing" },
-        { name: "Programming Languages", href: "/categories/programming-languages", description: "Programming language guides" },
-      ]
+      items: categoryItems,
     },
     {
       title: "Company",

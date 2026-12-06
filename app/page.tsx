@@ -4,19 +4,20 @@ import commonApi from "@/api";
 import { Article } from "@/components/Articles/types/articlesTypes";
 import { transformArticles } from "@/utils/articleTransformer";
 import { transformCategories, Category } from "@/utils/categoryTransformer";
+import { BASE_URL } from "@/utils/seoHelpers";
 
 export const metadata: Metadata = {
   title: "Gyanvora | Home",
   description:
     "Explore the latest in AI, Machine Learning, and Web Development. Expert tutorials and insights for modern developers.",
   alternates: {
-    canonical: "https://gyanvora.vercel.app",
+    canonical: BASE_URL,
   },
   openGraph: {
     title: "Gyanvora - AI for Developers",
     description:
       "Explore the latest in AI, Machine Learning, and Web Development.",
-    url: "https://gyanvora.vercel.app",
+    url: BASE_URL,
     images: ["/logo.svg"],
   },
 };

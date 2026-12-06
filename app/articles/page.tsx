@@ -3,18 +3,19 @@ import { Metadata } from "next";
 import commonApi from "@/api";
 import { Article } from "@/components/Articles/types/articlesTypes";
 import { transformArticles } from "@/utils/articleTransformer";
+import { BASE_URL } from "@/utils/seoHelpers";
 
 export const metadata: Metadata = {
   title: "Articles",
   description:
     "Browse our complete collection of articles on AI, Machine Learning, Web Development, and more. Stay ahead with Gyanvora.",
   alternates: {
-    canonical: "https://gyanvora.vercel.app/articles",
+    canonical: `${BASE_URL}/articles`,
   },
   openGraph: {
     title: "All Articles | Gyanvora",
     description: "Explore the latest insights and tutorials on Gyanvora.",
-    url: "https://gyanvora.vercel.app/articles",
+    url: `${BASE_URL}/articles`,
   },
 };
 

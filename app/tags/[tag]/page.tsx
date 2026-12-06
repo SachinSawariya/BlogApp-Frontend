@@ -3,6 +3,7 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import commonApi from "@/api";
 import { Article, PaginationInfo } from "@/components/Articles/types/articlesTypes";
+import { BASE_URL } from "@/utils/seoHelpers";
 
 export const revalidate = 60;
 
@@ -36,7 +37,9 @@ const getNormalizedTagSlug = (rawTag: string): string => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { tag } = await params;
   const normalizedSlug = getNormalizedTagSlug(tag);
+  const encodedSlug = encodeURIComponent(normalizedSlug);
   let displayTag = formatTagFallback(tag);
+  let hasArticles = true;
 
   try {
     const response = await commonApi({
@@ -46,6 +49,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (response.data && response.data.tag) {
       displayTag = response.data.tag;
     }
+    if (Array.isArray(response.data?.articles)) {
+      hasArticles = response.data.articles.length > 0;
+    }
   } catch (error) {
     console.error("Error fetching tag for metadata:", error);
   }
@@ -54,13 +60,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `Articles tagged with #${displayTag}`,
     description: `Browse all articles and tutorials tagged with #${displayTag} on Gyanvora. Stay updated with the latest in AI and web development.`,
     keywords: [displayTag, "Blog", "Tutorials", "Tech", normalizedSlug],
+    ...(!hasArticles && {
+      robots: {
+        index: false,
+        follow: true,
+      },
+    }),
     alternates: {
-      canonical: `https://gyanvora.vercel.app/tags/${normalizedSlug}`,
+      canonical: `${BASE_URL}/tags/${encodedSlug}`,
     },
     openGraph: {
       title: `Explore articles about #${displayTag} | Gyanvora`,
       description: `Collection of insights and guides related to ${displayTag}.`,
-      url: `https://gyanvora.vercel.app/tags/${normalizedSlug}`,
+      url: `${BASE_URL}/tags/${encodedSlug}`,
     },
   };
 }
@@ -68,6 +80,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TagArticlesPage({ params }: Props) {
   const { tag } = await params;
   const normalizedSlug = getNormalizedTagSlug(tag);
+  const encodedSlug = encodeURIComponent(normalizedSlug);
 
   // If URL has spaces, %20, uppercase characters, or underscores, redirect to clean SEO slug
   if (tag !== normalizedSlug && decodeURIComponent(tag) !== normalizedSlug) {
@@ -93,7 +106,7 @@ export default async function TagArticlesPage({ params }: Props) {
     "@type": "CollectionPage",
     name: `Articles tagged with #${displayTag}`,
     description: `Browse our collection of articles tagged with #${displayTag} on Gyanvora.`,
-    url: `https://gyanvora.vercel.app/tags/${normalizedSlug}`,
+    url: `${BASE_URL}/tags/${encodedSlug}`,
     breadcrumb: {
       "@type": "BreadcrumbList",
       itemListElement: [
@@ -101,19 +114,13 @@ export default async function TagArticlesPage({ params }: Props) {
           "@type": "ListItem",
           position: 1,
           name: "Home",
-          item: "https://gyanvora.vercel.app",
+          item: BASE_URL,
         },
         {
           "@type": "ListItem",
           position: 2,
-          name: "Tags",
-          item: `https://gyanvora.vercel.app/tags/${normalizedSlug}`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: displayTag,
-          item: `https://gyanvora.vercel.app/tags/${normalizedSlug}`,
+          name: `#${displayTag}`,
+          item: `${BASE_URL}/tags/${encodedSlug}`,
         },
       ],
     },
