@@ -10,14 +10,27 @@ interface SitemapCategoryItem {
   description?: string;
 }
 
+interface SitemapArticleItem {
+  _id?: string;
+  title: string;
+  slug: string;
+}
+
 export default async function Sitemap() {
   let categoryItems: { name: string; href: string; description: string }[] = [];
+  let articleItems: SitemapArticleItem[] = [];
   try {
-    const response = await commonApi({
-      action: "getCategoriesList",
-      config: { next: { revalidate: 300 } },
-    });
-    const rawCategories = (response?.data || []) as SitemapCategoryItem[];
+    const [catResponse, blogResponse] = await Promise.all([
+      commonApi({
+        action: "getCategoriesList",
+        config: { next: { revalidate: 300 } },
+      }),
+      commonApi({
+        action: "getBlogList",
+        config: { next: { revalidate: 300 } },
+      }),
+    ]);
+    const rawCategories = (catResponse?.data || []) as SitemapCategoryItem[];
     categoryItems = rawCategories.map((cat) => {
       const slug = cat.slug || cat.name.toLowerCase().replace(/\s+/g, "-");
       return {
@@ -26,8 +39,9 @@ export default async function Sitemap() {
         description: cat.description || `Articles about ${cat.name}`,
       };
     });
+    articleItems = (blogResponse?.data || []) as SitemapArticleItem[];
   } catch (error) {
-    console.error("Error fetching categories for site-map:", error);
+    console.error("Error fetching data for site-map:", error);
   }
 
   if (categoryItems.length === 0) {
@@ -155,6 +169,31 @@ export default async function Sitemap() {
             );
           })}
         </div>
+
+        {/* All Published Articles for direct crawlability */}
+        {articleItems.length > 0 && (
+          <div className="mt-12 bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 p-6">
+            <div className="flex items-center mb-4">
+              <div className="w-10 h-10 bg-blue-100 dark:bg-blue-950/60 rounded-lg flex items-center justify-center mr-3">
+                <FiFileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              </div>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white">
+                All Published Articles ({articleItems.length})
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {articleItems.map((art) => (
+                <Link
+                  key={art._id || art.slug}
+                  href={`/articles/${art.slug}`}
+                  className="p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800/60 text-sm font-medium text-gray-800 dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate"
+                >
+                  {art.title}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Quick Stats */}
         <div className="mt-12 bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-gray-900 dark:to-slate-900 dark:border dark:border-gray-800 rounded-xl p-8 text-white transition-colors">

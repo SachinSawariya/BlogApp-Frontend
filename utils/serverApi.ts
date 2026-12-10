@@ -1,5 +1,6 @@
+import { cache } from "react";
 import commonApi from "@/api";
-import { Article } from "@/components/Articles/types/articlesTypes";
+import { Article, PaginationInfo } from "@/components/Articles/types/articlesTypes";
 
 /**
  * Server-side helper to fetch an article by slug with ISR revalidation.
@@ -42,3 +43,45 @@ export async function fetchCategoryArticlesServer(categorySlug: string): Promise
     return [];
   }
 }
+
+/**
+ * Deduplicated & ISR-cached server helper for tag archive pages.
+ */
+export const fetchTagArticlesServer = cache(
+  async (
+    normalizedSlug: string
+  ): Promise<{ articles: Article[]; pagination: PaginationInfo; tag?: string } | undefined> => {
+    try {
+      const response = await commonApi({
+        action: "getArticlesByTag",
+        parameters: [normalizedSlug],
+        config: { next: { revalidate: 60 } },
+      });
+      return response?.data;
+    } catch (error) {
+      console.error(`Error fetching tag articles [${normalizedSlug}]:`, error);
+      return undefined;
+    }
+  }
+);
+
+/**
+ * Deduplicated & ISR-cached server helper for category archive pages.
+ */
+export const fetchCategoryPageArticlesServer = cache(
+  async (
+    slug: string
+  ): Promise<{ articles: Article[]; pagination: PaginationInfo } | undefined> => {
+    try {
+      const response = await commonApi({
+        action: "getCategoryArticles",
+        parameters: [slug],
+        config: { next: { revalidate: 60 } },
+      });
+      return response?.data;
+    } catch (error) {
+      console.error(`Error fetching category articles [${slug}]:`, error);
+      return undefined;
+    }
+  }
+);

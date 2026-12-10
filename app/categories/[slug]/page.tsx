@@ -1,8 +1,7 @@
 import CategoryArticlesPageComponent from "@/components/Articles/CategoryArticlesPage";
 import { Metadata } from "next";
-import commonApi from "@/api";
-import { Article, PaginationInfo } from "@/components/Articles/types/articlesTypes";
 import { BASE_URL } from "@/utils/seoHelpers";
+import { fetchCategoryPageArticlesServer } from "@/utils/serverApi";
 
 export const revalidate = 60;
 
@@ -20,19 +19,8 @@ function formatSlug(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const categoryName = formatSlug(slug);
-  let hasArticles = true;
-
-  try {
-    const response = await commonApi({
-      action: "getCategoryArticles",
-      parameters: [slug],
-    });
-    if (Array.isArray(response?.data?.articles)) {
-      hasArticles = response.data.articles.length > 0;
-    }
-  } catch (error) {
-    console.error("Error fetching category for metadata:", error);
-  }
+  const data = await fetchCategoryPageArticlesServer(slug);
+  const hasArticles = Array.isArray(data?.articles) ? data.articles.length > 0 : true;
 
   return {
     title: `${categoryName} Articles`,
@@ -58,17 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryArticlesPage({ params }: Props) {
   const { slug } = await params;
   const categoryName = formatSlug(slug);
-  let initialData: { articles: Article[]; pagination: PaginationInfo } | undefined = undefined;
-
-  try {
-    const response = await commonApi({
-      action: "getCategoryArticles",
-      parameters: [slug],
-    });
-    initialData = response.data;
-  } catch (error) {
-    console.error("Error fetching category articles for SSR:", error);
-  }
+  const initialData = await fetchCategoryPageArticlesServer(slug);
 
 
   const jsonLd = {

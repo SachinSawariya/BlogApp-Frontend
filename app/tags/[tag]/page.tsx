@@ -1,9 +1,8 @@
 import TagArticlesPageComponent from "@/components/Articles/TagArticlesPage";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
-import commonApi from "@/api";
-import { Article, PaginationInfo } from "@/components/Articles/types/articlesTypes";
 import { BASE_URL } from "@/utils/seoHelpers";
+import { fetchTagArticlesServer } from "@/utils/serverApi";
 
 export const revalidate = 60;
 
@@ -39,28 +38,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const normalizedSlug = getNormalizedTagSlug(tag);
   const encodedSlug = encodeURIComponent(normalizedSlug);
   let displayTag = formatTagFallback(tag);
-  let hasArticles = true;
+  let shouldIndex = true;
 
-  try {
-    const response = await commonApi({
-      action: "getArticlesByTag",
-      parameters: [normalizedSlug],
-    });
-    if (response.data && response.data.tag) {
-      displayTag = response.data.tag;
-    }
-    if (Array.isArray(response.data?.articles)) {
-      hasArticles = response.data.articles.length > 0;
-    }
-  } catch (error) {
-    console.error("Error fetching tag for metadata:", error);
+  const data = await fetchTagArticlesServer(normalizedSlug);
+  if (data?.tag) {
+    displayTag = data.tag;
+  }
+  if (Array.isArray(data?.articles)) {
+    // Only index tag pages with >= 2 articles to avoid thin/duplicate content penalties
+    shouldIndex = data.articles.length >= 2;
   }
 
   return {
     title: `Articles tagged with #${displayTag}`,
     description: `Browse all articles and tutorials tagged with #${displayTag} on Gyanvora. Stay updated with the latest in AI and web development.`,
     keywords: [displayTag, "Blog", "Tutorials", "Tech", normalizedSlug],
-    ...(!hasArticles && {
+    ...(!shouldIndex && {
       robots: {
         index: false,
         follow: true,
@@ -87,17 +80,7 @@ export default async function TagArticlesPage({ params }: Props) {
     redirect(`/tags/${normalizedSlug}`);
   }
 
-  let initialData: { articles: Article[]; pagination: PaginationInfo; tag?: string } | undefined = undefined;
-
-  try {
-    const response = await commonApi({
-      action: "getArticlesByTag",
-      parameters: [normalizedSlug],
-    });
-    initialData = response.data;
-  } catch (error) {
-    console.error("Error fetching tag articles for SSR:", error);
-  }
+  const initialData = await fetchTagArticlesServer(normalizedSlug);
 
   const displayTag = initialData?.tag || formatTagFallback(tag);
 

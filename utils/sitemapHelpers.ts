@@ -51,14 +51,15 @@ export function buildCategoryLastModMap(articles: Article[]): Map<string, Date> 
 }
 
 /**
- * Builds a Map of unique tag -> latest article modified Date.
+ * Builds a Map of unique tag -> { lastMod, count }.
  */
-export function buildTagLastModMap(articles: Article[]): Map<string, Date> {
-  const map = new Map<string, Date>();
+export function buildTagLastModMap(articles: Article[]): Map<string, { lastMod: Date; count: number }> {
+  const map = new Map<string, { lastMod: Date; count: number }>();
 
   articles.forEach((article) => {
     if (article.tags && Array.isArray(article.tags)) {
       const artDate = new Date(article.updatedAt || article.createdAt || 0);
+      const seenInArticle = new Set<string>();
       article.tags.forEach((tag) => {
         if (typeof tag === "string" && tag.trim()) {
           const cleanTag = tag
@@ -66,10 +67,16 @@ export function buildTagLastModMap(articles: Article[]): Map<string, Date> {
             .toLowerCase()
             .replace(/[\s_]+/g, "-")
             .replace(/^-+|-+$/g, "");
-          if (cleanTag) {
+          if (cleanTag && !seenInArticle.has(cleanTag)) {
+            seenInArticle.add(cleanTag);
             const existing = map.get(cleanTag);
-            if (!existing || artDate > existing) {
-              map.set(cleanTag, artDate);
+            if (!existing) {
+              map.set(cleanTag, { lastMod: artDate, count: 1 });
+            } else {
+              map.set(cleanTag, {
+                lastMod: artDate > existing.lastMod ? artDate : existing.lastMod,
+                count: existing.count + 1,
+              });
             }
           }
         }
@@ -123,6 +130,12 @@ export function generateSitemapEntries({
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {
+      url: `${baseUrl}/site-map`,
+      lastModified: latestDate,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
   ];
 
   const articleEntries: MetadataRoute.Sitemap = articles.map((article) => ({
@@ -139,14 +152,15 @@ export function generateSitemapEntries({
     priority: 0.7,
   }));
 
-  const tagEntries: MetadataRoute.Sitemap = Array.from(tagLastModMap.entries()).map(
-    ([tag, lastMod]) => ({
+  // Only include tag pages with >= 2 articles in sitemap.xml to avoid crawl-budget dilution on thin 1-article tags
+  const tagEntries: MetadataRoute.Sitemap = Array.from(tagLastModMap.entries())
+    .filter(([, meta]) => meta.count >= 2)
+    .map(([tag, meta]) => ({
       url: `${baseUrl}/tags/${encodeURIComponent(tag.replace(/[\s_]+/g, "-"))}`,
-      lastModified: lastMod,
+      lastModified: meta.lastMod,
       changeFrequency: "weekly",
       priority: 0.6,
-    })
-  );
+    }));
 
   return [...staticPages, ...articleEntries, ...categoryEntries, ...tagEntries];
 }
